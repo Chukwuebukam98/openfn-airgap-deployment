@@ -97,4 +97,4 @@ openfn-airgap-deploy/
 ```
 
 ## Time spent
-2 hours 10 minutes (Start Time: June 4th 8:40 AM, End Time: June 4 10:50 AM)
+2 hours (Start Time: June 4th 8:40 AM, End Time: June 4 10:40 AM)
