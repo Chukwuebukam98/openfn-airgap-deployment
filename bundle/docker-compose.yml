@@ -1,0 +1,66 @@
+# Production air-gapped Compose — derived from OpenFn/lightning docker-compose.yml
+# (dev build replaced with pre-built images). Lightning source is not modified.
+# See: https://github.com/OpenFn/lightning/blob/main/docker-compose.yml
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:15.12-alpine}
+    restart: unless-stopped
+    stop_grace_period: 3s
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-lightning}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-lightning}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    image: ${LIGHTNING_IMAGE:-openfn/lightning:v2.16.6}
+    restart: unless-stopped
+    stop_grace_period: 3s
+    logging: *default-logging
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-lightning}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:${URL_PORT:-4000}/health_check || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    ports:
+      - "${LIGHTNING_EXTERNAL_PORT:-0.0.0.0:4000}:${URL_PORT:-4000}"
+
+  worker:
+    image: ${WS_WORKER_IMAGE:-openfn/ws-worker:v1.25.1}
+    restart: unless-stopped
+    stop_grace_period: 3s
+    logging: *default-logging
+    env_file: .env
+    depends_on:
+      web:
+        condition: service_healthy
+    command:
+      - pnpm
+      - start:prod
+      - -l
+      - ws://web:${URL_PORT:-4000}/worker
+
+volumes:
+  postgres: {}

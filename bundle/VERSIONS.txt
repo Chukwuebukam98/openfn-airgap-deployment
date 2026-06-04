@@ -1,0 +1,9 @@
+# Pinned images for reproducible air-gapped bundles.
+# Update these together when upgrading Lightning or ws-worker.
+LIGHTNING_TAG=v2.16.6
+LIGHTNING_IMAGE=openfn/lightning:v2.16.6
+WS_WORKER_TAG=v1.25.1
+WS_WORKER_IMAGE=openfn/ws-worker:v1.25.1
+POSTGRES_IMAGE=postgres:15.12-alpine
+LIGHTNING_RELEASE=v2.16.6
+UPSTREAM_COMPOSE_REF=OpenFn/lightning@main/docker-compose.yml

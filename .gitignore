@@ -1,0 +1,16 @@
+# Bundle artifacts (built on internet-connected machine)
+bundle/images.tar
+bundle/deployment-bundle.tar.gz
+bundle/deployment-bundle.sha256
+bundle/checksums.txt
+dist/
+
+# Secrets and local env
+.env
+bundle/.env
+*.pem
+
+# OS / editor
+.DS_Store
+*.swp
+*~
